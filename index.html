@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="离子猎手 · 夜晶观测所：在铜穹观测厅里用沉淀试剂猎取活体离子晶，触发连锁反应，重写无机化学图谱。">
+<title>离子猎手 · 夜晶观测所</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="menu-open">
+<div class="rotate-gate hidden" id="rotate-gate">
+  <div class="rotate-card">
+    <div class="rotate-phone" aria-hidden="true"></div>
+    <h2>请横过手机</h2>
+    <p>夜晶观测所按横屏观测。转过来后，左半屏移动，右下瞄准射击，术式围在右摇杆旁。</p>
+  </div>
+</div>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><span>晶</span></div>
+      <div>
+        <h1>离子猎手<em>·</em>夜晶观测所</h1>
+        <small>Night Crystal Observatory · Edition II</small>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>厅室</span><b id="ui-chapter">1 / 3</b></div>
+      <div class="stat"><span>批次</span><b id="ui-wave">-</b></div>
+      <div class="stat"><span>观测值</span><b id="ui-score">0</b></div>
+      <div class="stat best"><span>馆藏纪录</span><b id="ui-best">0</b></div>
+      <button class="ico on" id="ico-sfx">音效 开</button>
+      <button class="ico on" id="ico-music">氛围 开</button>
+      <button class="ico on" id="ico-fx">光效 高</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+    <canvas id="game" aria-label="离子猎手夜晶观测所战斗画布"></canvas>
+
+    <!-- Title Screen -->
+    <div class="overlay" id="ov-menu">
+      <div class="modal menu-modal">
+        <div class="menu-hero">
+          <div class="menu-emblem" aria-hidden="true"><i></i><em></em><b>夜</b></div>
+          <div class="kicker">NIGHT CRYSTAL OBSERVATORY</div>
+          <h2 class="menu-title">离子猎手</h2>
+          <p class="sub">活体离子晶逃出铜穹标本柜。依托<b>防弹晶柱</b>走位，在<b>三类沉淀试剂</b>间切换，触发<b>完美闪避</b>与<b>化学连锁反应</b>，将八种矿晶重新封存。</p>
+        </div>
+        <div class="menu-grid">
+          <div class="menu-left">
+            <div class="foundbar" id="foundbar">标本图谱 <b id="menu-found">0 / 8</b> <span id="menu-found-txt">· 封存后点亮</span></div>
+            <div class="diffrow" id="diff-list"></div>
+            <div class="chips" id="menu-chapters"></div>
+          </div>
+          <div class="menu-side">
+            <div class="howto">
+              <div><b>操作</b><kbd>WASD</kbd> 移动 · 左键发射 · <kbd>1</kbd> 碱液 <kbd>2</kbd> 盐酸 <kbd>3</kbd> 碳硫剂 · <b>右键/滚轮</b>切剂 · <kbd>Shift</kbd> 完美闪避 · <kbd>V</kbd> 崩解 · <kbd>P</kbd> 暂停</div>
+              <div><b>反应</b>击破触发<b>共沉淀爆破</b>；<kbd>E</kbd> 灼烧 + <kbd>R</kbd> 电解触发<b>热电超载</b>；2.5 秒连放 3 种术式触发<b>晶格共振</b>。</div>
+            </div>
+            <div class="skillgrid" id="menu-skills"></div>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button class="btn primary" id="btn-start">进入观测厅</button>
+          <button class="btn ghost" id="btn-manual">标本图谱</button>
+        </div>
+        <div class="bestline" id="menu-best"></div>
+      </div>
+    </div>
+
+    <!-- Interactive 3D Specimen Atlas -->
+    <div class="overlay hidden" id="ov-manual">
+      <div class="modal atlas-modal">
+        <div class="kicker">INTERACTIVE SPECIMEN ATLAS</div>
+        <h2>标本图谱</h2>
+        <div class="atlas-body">
+          <aside class="atlas-inspector">
+            <div class="atlas-stage">
+              <canvas id="atlas-preview" width="280" height="240" aria-label="3D 离子晶预览"></canvas>
+              <div class="atlas-badge" id="atlas-mineral">胆矾 / 蓝铜矿</div>
+            </div>
+            <div class="atlas-detail">
+              <div class="atlas-title-row">
+                <b id="atlas-label">Cu²⁺</b>
+                <span id="atlas-system">蓝色 · 六方晶系</span>
+              </div>
+              <div class="atlas-tags" id="atlas-tags"></div>
+              <div class="atlas-eq" id="atlas-eq">封存后点亮平衡反应式</div>
+              <div class="atlas-note" id="atlas-note">点击右侧任意标本旋转检视其 3D 晶系。</div>
+              <div class="atlas-count">累计封存：<b id="atlas-kills">0</b></div>
+            </div>
+          </aside>
+          <div class="atlas-list-wrap">
+            <table class="atlas-table">
+              <thead><tr><th>标本</th><th>晶系</th><th>克制试剂</th><th>术式</th><th>封存</th></tr></thead>
+              <tbody id="manual-body"></tbody>
+            </table>
+            <div class="atlas-legend">
+              <b>三试剂法则</b>：<b>碱液 (OH⁻)</b> 沉淀 Cu²⁺/Fe³⁺/Fe²⁺/Mg²⁺/Al³⁺；<b>盐酸 (Cl⁻)</b> 封存 Ag⁺ 与两性 AlO₂⁻ 相；<b>碳硫剂 (SO₄²⁻/CO₃²⁻)</b> 第 6 批解锁，沉淀 Ca²⁺/Ba²⁺。
+            </div>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button class="btn ghost" id="btn-manual-close">合上图谱</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blueprint Upgrade Draft -->
+    <div class="overlay hidden" id="ov-upgrade">
+      <div class="modal upgrade-modal">
+        <div class="kicker">OBSERVATORY BLUEPRINT DRAFT</div>
+        <h2 id="up-title">本批已封存</h2>
+        <div class="sub" id="up-sub">择一件观测蓝图强化你的配装</div>
+        <div class="build-strip" id="up-build-strip"></div>
+        <div class="upgrades" id="up-list"></div>
+        <div class="up-tip">按 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 或直接点选</div>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div class="overlay hidden" id="ov-pause">
+      <div class="modal pause-modal">
+        <div class="kicker">OBSERVATION PAUSED</div>
+        <h2>观测暂停</h2>
+        <div class="sub" id="pause-sub">先看晶面颜色与防弹晶柱，再切换试剂。</div>
+        <div class="build-strip" id="pause-build-strip"></div>
+        <div class="cta-row">
+          <button class="btn primary" id="btn-resume">继续观测</button>
+          <button class="btn ghost" id="btn-pause-manual">标本图谱</button>
+          <button class="btn ghost" id="btn-pause-restart">重新开始</button>
+          <button class="btn ghost" id="btn-quit">返回门厅</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory -->
+    <div class="overlay hidden" id="ov-victory">
+      <div class="modal">
+        <div class="kicker">THREE HALLS SEALED</div>
+        <h2>三厅封存完毕</h2>
+        <div class="sub" id="victory-sub">三间观测厅的离子晶已全部归柜 · 可进入无尽评测</div>
+        <div class="rank-wrap"><div class="rank" id="victory-rank">S</div><div class="rank-title" id="victory-title">馆长</div></div>
+        <div class="end-stats" id="victory-stats"></div>
+        <div class="cta-row">
+          <button class="btn primary" id="btn-endless">进入无尽评测</button>
+          <button class="btn ghost" id="btn-victory-menu">返回门厅</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over -->
+    <div class="overlay hidden" id="ov-over">
+      <div class="modal">
+        <div class="kicker">SPECIMEN BREACH</div>
+        <h2 id="over-title">观测中断</h2>
+        <div class="sub" id="over-sub"></div>
+        <div class="rank-wrap"><div class="rank" id="over-rank">B</div><div class="rank-title" id="over-rank-name">分析员</div></div>
+        <div class="stars" id="over-stars">★★★☆☆</div>
+        <div class="end-stats" id="over-stats"></div>
+        <div class="learned" id="over-learned"></div>
+        <div class="cta-row">
+          <button class="btn primary" id="btn-retry">重新进入</button>
+          <button class="btn ghost" id="btn-over-menu">返回门厅</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide-out panels -->
+    <div class="log-panel hidden" id="log-panel">
+      <h3>反应记录簿</h3>
+      <ul id="log-list"><li class="dim">记录簿空白，等待第一次有效沉淀…</li></ul>
+    </div>
+    <div class="settings-panel hidden" id="settings-panel">
+      <h3>观测设置</h3>
+      <div class="tip">PC 端右键或滚轮可循环切换试剂；触控端请横屏游玩，左摇杆移动、右摇杆瞄准发射。</div>
+      <div class="touchbar">
+        <button class="tg on" id="tg-hint">弱点提示 开</button>
+        <button class="tg" id="tg-aim">自动瞄准 关</button>
+        <button class="tg" id="tg-fire">自动连射 关</button>
+        <button class="tg pause" id="tg-pause">暂停</button>
+      </div>
+    </div>
+
+    <div class="force-hint hidden" id="force-hint">屏幕锁在竖屏时，观测厅仍按横屏展开。请将手机向右横过来握持。</div>
+
+    <!-- Touch HUD -->
+    <div class="touch-hud" id="touch-hud">
+      <div class="touch-reagent-bar" id="touch-reagent-bar">
+        <div class="touch-reagents" id="touch-reagents"></div>
+      </div>
+      <button class="touch-pause" id="touch-pause">暂停</button>
+      <div class="stick-zone left" id="move-zone"></div>
+      <div class="vstick" id="move-stick"><i></i><span>移动</span></div>
+      <button class="touch-dash" id="touch-dash">闪避</button>
+      <div class="stick-zone right" id="aim-zone"></div>
+      <div class="vstick aim" id="aim-stick"><i></i><span>瞄准</span></div>
+      <div class="touch-skills" id="touch-skills"></div>
+      <div class="touch-energy" id="touch-energy" aria-hidden="true"><i id="touch-energy-fill"></i></div>
+    </div>
+  </main>
+
+  <!-- Bottom Command Dock -->
+  <footer class="hud-dock">
+    <div class="dock-vitals">
+      <div class="dock-hp" id="dock-hp">
+        <span class="hp-ico" aria-hidden="true">◆</span>
+        <span class="hp-lbl">生命护盾</span>
+        <div class="hp-cells" id="dock-hp-cells"></div>
+        <b id="dock-hp-text">5 / 5</b>
+      </div>
+      <div class="dock-energy" id="dock-energy">
+        <span>晶格能量</span>
+        <div class="track"><i id="dock-energy-fill"></i></div>
+        <b id="dock-energy-text">0%</b>
+      </div>
+    </div>
+    <div class="dock-main">
+      <div class="reagents" id="reagent-bar"></div>
+      <div class="skillbar" id="skill-bar"></div>
+      <div class="dock-tools">
+        <button id="log-toggle">记录</button>
+        <button id="settings-toggle">设置</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="ach-stack" id="ach-stack"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
